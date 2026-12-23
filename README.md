@@ -1,5 +1,12 @@
 # Credit Card Fraud Detection Using Machine Learning
 
+## 🚀 Live Demo
+
+Try the deployed application here:
+
+[Credit Card Fraud Detection - Live App](https://sureshambati074-credit-card-fraud-detection-app-iqqoms.streamlit.app/)
+
+
 ## Project Overview
 
 Developed a machine learning-based system to identify potentially fraudulent credit card transactions.
