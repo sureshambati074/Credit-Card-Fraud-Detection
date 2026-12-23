@@ -247,56 +247,65 @@ st.header("📊 Model Evaluation Dashboard")
 
 if st.button("Evaluate Model"):
 
-    try:
-        # Load test data
-        test_df = pd.read_csv("dataset/test_data.csv")
+    import os
 
-        # Separate features and actual labels
-        X_eval = test_df.drop("Class", axis=1)
-        y_actual = test_df["Class"]
+    test_file = "dataset/test_data.csv"
 
-        # Scale test features
-        X_eval_scaled = scaler.transform(X_eval)
-
-        # Predictions
-        y_eval_pred = model.predict(X_eval_scaled)
-        y_eval_prob = model.predict_proba(X_eval_scaled)[:, 1]
-
-        # Calculate metrics
-        accuracy = accuracy_score(y_actual, y_eval_pred)
-        precision = precision_score(y_actual, y_eval_pred)
-        recall = recall_score(y_actual, y_eval_pred)
-        f1 = f1_score(y_actual, y_eval_pred)
-        auc = roc_auc_score(y_actual, y_eval_prob)
-
-        # Display metrics
-        c1, c2, c3 = st.columns(3)
-
-        c1.metric("Accuracy", f"{accuracy:.4f}")
-        c2.metric("Precision", f"{precision:.4f}")
-        c3.metric("Recall", f"{recall:.4f}")
-
-        c4, c5 = st.columns(2)
-
-        c4.metric("F1 Score", f"{f1:.4f}")
-        c5.metric("ROC-AUC", f"{auc:.4f}")
-
-        # Confusion matrix
-        st.subheader("Confusion Matrix")
-
-        cm = confusion_matrix(y_actual, y_eval_pred)
-
-        st.write(
-            pd.DataFrame(
-                cm,
-                index=["Actual Legitimate", "Actual Fraud"],
-                columns=["Predicted Legitimate", "Predicted Fraud"]
-            )
+    if not os.path.exists(test_file):
+        st.warning(
+            "Evaluation dataset is not available. "
+            "The prediction application is working, but "
+            "model evaluation requires a test dataset."
         )
 
-        st.success("Model evaluation completed!")
+    else:
+        try:
+            test_df = pd.read_csv(test_file)
 
-    except Exception as e:
-        st.error(f"Evaluation failed: {e}")
+            X_eval = test_df.drop("Class", axis=1)
+            y_actual = test_df["Class"]
 
+            X_eval_scaled = scaler.transform(X_eval)
 
+            y_eval_pred = model.predict(X_eval_scaled)
+            y_eval_prob = model.predict_proba(X_eval_scaled)[:, 1]
+
+            accuracy = accuracy_score(y_actual, y_eval_pred)
+            precision = precision_score(
+                y_actual, y_eval_pred, zero_division=0
+            )
+            recall = recall_score(
+                y_actual, y_eval_pred, zero_division=0
+            )
+            f1 = f1_score(
+                y_actual, y_eval_pred, zero_division=0
+            )
+            auc = roc_auc_score(y_actual, y_eval_prob)
+
+            c1, c2, c3 = st.columns(3)
+
+            c1.metric("Accuracy", f"{accuracy:.4f}")
+            c2.metric("Precision", f"{precision:.4f}")
+            c3.metric("Recall", f"{recall:.4f}")
+
+            c4, c5 = st.columns(2)
+
+            c4.metric("F1 Score", f"{f1:.4f}")
+            c5.metric("ROC-AUC", f"{auc:.4f}")
+
+            st.subheader("Confusion Matrix")
+
+            cm = confusion_matrix(y_actual, y_eval_pred)
+
+            st.write(
+                pd.DataFrame(
+                    cm,
+                    index=["Actual Legitimate", "Actual Fraud"],
+                    columns=["Predicted Legitimate", "Predicted Fraud"]
+                )
+            )
+
+            st.success("Model evaluation completed!")
+
+        except Exception as e:
+            st.error(f"Evaluation failed: {e}")
