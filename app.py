@@ -26,6 +26,51 @@ st.set_page_config(
 )
 
 # ==========================================
+# VERIFIED MODEL COMPARISON RESULTS
+# ==========================================
+
+comparison_data = {
+    "Model": [
+        "Logistic Regression",
+        "Decision Tree",
+        "Random Forest",
+        "XGBoost"
+    ],
+    "Accuracy": [
+        0.9741055440469084,
+        0.9864997717776763,
+        0.9985253326779256,
+        0.9970682209192093
+    ],
+    "Precision": [
+        0.057803468208092484,
+        0.09723889555822329,
+        0.5454545454545454,
+        0.35564853556485354
+    ],
+    "Recall": [
+        0.9183673469387755,
+        0.826530612244898,
+        0.8571428571428571,
+        0.8673469387755102
+    ],
+    "F1 Score": [
+        0.10876132930513595,
+        0.17400644468313642,
+        0.6666666666666666,
+        0.5044510385756676
+    ],
+    "ROC-AUC": [
+        0.9708434302252134,
+        0.868879058376305,
+        0.9810900408278111,
+        0.9737645603401743
+    ]
+}
+
+comparison_df = pd.DataFrame(comparison_data)
+
+# ==========================================
 # PROFESSIONAL UI DESIGN
 # ==========================================
 
@@ -147,11 +192,6 @@ hr {
     border-color: #E4EAF2;
 }
 
-hr {
-    border-color: #E4EAF2;
-}
-
-/* Improve text visibility */
 .stMarkdown h3 {
     color: #142541 !important;
 }
@@ -169,6 +209,26 @@ hr {
     color: #D6E5F5 !important;
 }
 
+.metric-card {
+    background-color: #FFFFFF;
+    padding: 18px 22px;
+    border-radius: 12px;
+    border: 1px solid #DCE3ED;
+    margin-bottom: 12px;
+}
+
+.metric-card h4 {
+    color: #142541 !important;
+    margin: 0 0 8px 0;
+    font-size: 18px;
+}
+
+.metric-card p {
+    color: #52627A !important;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -267,8 +327,10 @@ if page == "Overview":
     c2.metric("Input Features", "30")
     c3.metric("Detection Type", "Binary Classification")
 
-    st.markdown('<div class="section-title">Platform Capabilities</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-title">Platform Capabilities</div>',
+        unsafe_allow_html=True
+    )
 
     a, b = st.columns(2)
 
@@ -281,8 +343,8 @@ if page == "Overview":
 
         st.markdown("### 📊 Model Evaluation")
         st.write(
-            "Review classification metrics and a confusion matrix "
-            "when a valid test dataset is available."
+            "Compare four machine learning algorithms using "
+            "classification performance metrics."
         )
 
     with b:
@@ -595,33 +657,148 @@ elif page == "Model Evaluation":
     )
 
     st.markdown(
-        '<div class="subtitle">Evaluate the trained model using an independent test dataset.</div>',
+        '<div class="subtitle">Comparison of four machine learning models for credit card fraud detection.</div>',
         unsafe_allow_html=True
     )
 
-    st.info(
-        "Evaluation requires dataset/test_data.csv containing "
-        "the 30 model features and the actual Class column."
+    # BEST MODEL SUMMARY
+
+    st.markdown("### Best Performing Model")
+
+    c1, c2, c3 = st.columns(3)
+
+    c1.metric("Selected Model", "Random Forest")
+    c2.metric("Accuracy", "99.85%")
+    c3.metric("F1 Score", "66.67%")
+
+    st.success(
+        "Random Forest achieved the highest accuracy, precision, "
+        "F1-score and ROC-AUC among the four evaluated models. "
+        "Logistic Regression achieved the highest recall."
+    )
+
+    # MODEL COMPARISON
+
+    st.markdown("### Model Comparison")
+
+    display_df = comparison_df.copy()
+
+    metric_columns = [
+        "Accuracy",
+        "Precision",
+        "Recall",
+        "F1 Score",
+        "ROC-AUC"
+    ]
+
+    for column in metric_columns:
+        display_df[column] = (
+            display_df[column] * 100
+        ).map(lambda x: f"{x:.2f}%")
+
+    st.dataframe(
+        display_df,
+        use_container_width=True,
+        hide_index=True
+    )
+
+    st.caption(
+        "All values are percentages. These are the recorded "
+        "four-model comparison results supplied for this project."
+    )
+
+    # RANDOM FOREST METRICS
+
+    st.markdown("### Random Forest Performance")
+
+    rf = comparison_df[
+        comparison_df["Model"] == "Random Forest"
+    ].iloc[0]
+
+    c1, c2, c3 = st.columns(3)
+
+    c1.metric("Accuracy", f"{rf['Accuracy'] * 100:.2f}%")
+    c2.metric("Precision", f"{rf['Precision'] * 100:.2f}%")
+    c3.metric("Recall", f"{rf['Recall'] * 100:.2f}%")
+
+    c4, c5 = st.columns(2)
+
+    c4.metric("F1 Score", f"{rf['F1 Score'] * 100:.2f}%")
+    c5.metric("ROC-AUC", f"{rf['ROC-AUC'] * 100:.2f}%")
+
+    # METRIC EXPLANATIONS
+
+    st.divider()
+    st.markdown("### Understanding Evaluation Metrics")
+
+    st.markdown("""
+    <div class="metric-card">
+        <h4>1. Accuracy</h4>
+        <p>Percentage of all transactions that the model classified correctly.</p>
+    </div>
+
+    <div class="metric-card">
+        <h4>2. Precision</h4>
+        <p>Of all transactions predicted as fraud, how many were actually fraudulent.</p>
+    </div>
+
+    <div class="metric-card">
+        <h4>3. Recall</h4>
+        <p>Of all actual fraudulent transactions, how many the model successfully detected.</p>
+    </div>
+
+    <div class="metric-card">
+        <h4>4. F1 Score</h4>
+        <p>The harmonic mean of precision and recall. It balances both metrics.</p>
+    </div>
+
+    <div class="metric-card">
+        <h4>5. ROC-AUC</h4>
+        <p>Measures how well the model distinguishes fraudulent transactions from legitimate ones across different classification thresholds.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.warning(
+        "Credit card fraud datasets are highly imbalanced. "
+        "Accuracy alone is not sufficient to judge model performance. "
+        "Precision, recall and F1-score are also important."
+    )
+
+    # LIVE TEST DATASET EVALUATION
+
+    st.divider()
+
+    st.markdown("### Live Evaluation on Test Dataset")
+
+    st.caption(
+        "This section evaluates the currently loaded Random Forest "
+        "model using dataset/test_data.csv, if that file is available."
     )
 
     test_file = "dataset/test_data.csv"
 
     if not os.path.exists(test_file):
 
-        st.warning(
-            "Test dataset not found. Model evaluation is currently "
-            "unavailable. Single and batch predictions can still work."
+        st.info(
+            "Test dataset not found. The recorded model comparison "
+            "metrics above remain available. Single and batch "
+            "predictions can still work."
         )
 
     else:
 
-        if st.button("Evaluate Model", use_container_width=True):
+        if st.button(
+            "Evaluate Loaded Random Forest Model",
+            use_container_width=True
+        ):
 
             try:
                 test_df = pd.read_csv(test_file)
 
                 if "Class" not in test_df.columns:
-                    st.error("The test dataset must contain a Class column.")
+                    st.error(
+                        "The test dataset must contain a Class column."
+                    )
 
                 else:
 
@@ -645,12 +822,20 @@ elif page == "Model Evaluation":
                             errors="raise"
                         )
 
-                        y_actual = test_df["Class"]
+                        y_actual = pd.to_numeric(
+                            test_df["Class"],
+                            errors="raise"
+                        )
 
                         if not np.isfinite(X_eval.to_numpy()).all():
                             st.error(
                                 "Test dataset contains missing or "
                                 "infinite feature values."
+                            )
+
+                        elif y_actual.isnull().any() or not y_actual.isin([0, 1]).all():
+                            st.error(
+                                "Class must contain only valid 0 and 1 labels."
                             )
 
                         elif y_actual.nunique() < 2:
@@ -668,32 +853,69 @@ elif page == "Model Evaluation":
                                 X_eval_scaled
                             )[:, 1]
 
-                            accuracy = accuracy_score(y_actual, y_pred)
+                            accuracy = accuracy_score(
+                                y_actual, y_pred
+                            )
+
                             precision = precision_score(
-                                y_actual, y_pred, zero_division=0
+                                y_actual,
+                                y_pred,
+                                zero_division=0
                             )
+
                             recall = recall_score(
-                                y_actual, y_pred, zero_division=0
+                                y_actual,
+                                y_pred,
+                                zero_division=0
                             )
+
                             f1 = f1_score(
-                                y_actual, y_pred, zero_division=0
+                                y_actual,
+                                y_pred,
+                                zero_division=0
                             )
-                            auc = roc_auc_score(y_actual, y_prob)
 
-                            st.success("Model evaluation completed!")
+                            auc = roc_auc_score(
+                                y_actual,
+                                y_prob
+                            )
 
-                            st.markdown("### Performance Metrics")
+                            st.success(
+                                "Live model evaluation completed!"
+                            )
+
+                            st.markdown(
+                                "### Current Random Forest Test Results"
+                            )
 
                             c1, c2, c3 = st.columns(3)
 
-                            c1.metric("Accuracy", f"{accuracy:.4f}")
-                            c2.metric("Precision", f"{precision:.4f}")
-                            c3.metric("Recall", f"{recall:.4f}")
+                            c1.metric(
+                                "Accuracy",
+                                f"{accuracy * 100:.2f}%"
+                            )
+
+                            c2.metric(
+                                "Precision",
+                                f"{precision * 100:.2f}%"
+                            )
+
+                            c3.metric(
+                                "Recall",
+                                f"{recall * 100:.2f}%"
+                            )
 
                             c4, c5 = st.columns(2)
 
-                            c4.metric("F1 Score", f"{f1:.4f}")
-                            c5.metric("ROC-AUC", f"{auc:.4f}")
+                            c4.metric(
+                                "F1 Score",
+                                f"{f1 * 100:.2f}%"
+                            )
+
+                            c5.metric(
+                                "ROC-AUC",
+                                f"{auc * 100:.2f}%"
+                            )
 
                             st.markdown("### Confusion Matrix")
 
@@ -721,9 +943,9 @@ elif page == "Model Evaluation":
                             )
 
                             st.caption(
-                                "Accuracy alone can be misleading on "
-                                "imbalanced fraud datasets. Review "
-                                "precision, recall and F1 score as well."
+                                "Confusion matrix values show the "
+                                "number of transactions in each "
+                                "actual and predicted class."
                             )
 
             except Exception as e:
